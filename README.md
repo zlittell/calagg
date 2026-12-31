@@ -86,7 +86,7 @@ Some providers, Outlook especially, can take hours to update theirs.
     scripts/release 0.2.0
 
 This runs the tests, sets the version, commits, tags and pushes. GitHub then tests it
-again and publishes `ghcr.io/OWNER/calagg` with the version number and `latest`
+again and publishes `ghcr.io/zlittell/calagg` with the version number and `latest`
 (`.github/workflows/build.yml`). This is free for a public repository.
 
 To build without GitHub, `scripts/package` saves an image of the newest release in
@@ -98,7 +98,7 @@ The image installs the exact versions in `backend/requirements.lock`. After chan
 ## Docker
 
     docker run -d --name calagg --user "$(id -u):$(id -g)" \
-      -p 8000:8000 -v /path/to/appdata:/config ghcr.io/OWNER/calagg:latest
+      -p 8000:8000 -v /path/to/appdata:/config ghcr.io/zlittell/calagg:latest
 
 `/config` holds `config.toml` and `cache/`. The container runs as 99:100 unless told
 otherwise, and that user must own the folder.

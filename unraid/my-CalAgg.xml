@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>CalAgg</Name>
-  <Repository>ghcr.io/OWNER/calagg:latest</Repository>
-  <Registry>https://github.com/OWNER/calagg/pkgs/container/calagg</Registry>
+  <Repository>ghcr.io/zlittell/calagg:latest</Repository>
+  <Registry>https://github.com/zlittell/calagg/pkgs/container/calagg</Registry>
   <Network>bridge</Network>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
