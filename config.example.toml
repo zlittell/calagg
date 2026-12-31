@@ -1,0 +1,44 @@
+# Copy to config.toml and fill in, or use the Settings tab, which edits config.toml
+# for you. config.toml is ignored by git.
+# Treat every calendar URL like a password: anyone who has it can read the calendar.
+
+timezone = "America/New_York"   # IANA name for your home time zone
+week_start = "sunday"           # or "monday"
+weeks = 4                       # weeks shown in the grid
+refresh_minutes = 10            # how often to download the calendars
+
+# 127.0.0.1 = only this machine can view it (right when the Pi runs everything).
+# 0.0.0.0   = anyone on your home network can view it (when a server feeds the Pi).
+host = "127.0.0.1"
+port = 8000
+
+# One block per calendar. Calendars with the same name are fine.
+[[calendars]]
+name = "My Google"
+color = "#2f6fb0"
+url = "https://calendar.google.com/calendar/ical/.../basic.ics"
+
+# Leave out color to have one picked for you.
+[[calendars]]
+name = "School"
+url = "webcal://example.com/school.ics"
+
+# iCloud sign-ins are easiest from the Settings tab, which adds blocks like these:
+# [[accounts]]
+# id = "icloud"
+# type = "icloud"
+# username = "you@example.com"
+# password = "abcd-efgh-ijkl-mnop"   # an app-specific password, never your real one
+#
+# [[calendars]]
+# name = "Family"
+# account = "icloud"
+# url = "https://p00-caldav.icloud.com/.../calendars/.../"
+
+# Home Assistant is also easiest to connect from the Settings tab:
+# [home_assistant]
+# url = "http://10.0.0.7:8123"
+# token = "a long-lived access token"
+# tiles = ["light.kitchen", "climate.hallway", "lock.front_door"]
+# [home_assistant.names]             # optional, to rename tiles
+# "light.kitchen" = "Kitchen lights"
