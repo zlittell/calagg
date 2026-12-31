@@ -290,3 +290,11 @@ def test_fifty_icloud_accounts_stay_separate(tmp_path, monkeypatch):
     assert len(h.saved()["accounts"]) == len(h.saved()["calendars"]) == 49
     again = {"username": "person1@example.com", "password": password(1)}
     assert h.http.post("/api/accounts", json=again).json["account"] == "icloud-2"
+
+
+def test_a_container_decides_its_own_address(tmp_path):
+    settings = Settings(tmp_path / "config.toml")
+    http = create_app(Store(settings.config, None), settings, tmp_path, managed=True).test_client()
+    answer = http.get("/api/settings").json
+    assert answer["managed"] is True and answer["restart_needed"] is False
+    assert http.get("/api/health").json["version"] == answer["app_version"]

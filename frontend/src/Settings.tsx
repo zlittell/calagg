@@ -23,6 +23,8 @@ interface SettingsData {
   first_run: boolean;
   problem: string | null;
   restart_needed: boolean;
+  managed: boolean; // Docker decides the address and port
+  app_version: string;
   timezone: string;
   week_start: string;
   weeks: number;
@@ -517,12 +519,15 @@ export function Settings({ statuses, onSaved, onIdle }: {
 
       <section className="fields">
         <h3>Network</h3>
+        {draft.managed ? <p>The address and port are set by the Docker container.</p> : <>
         <Choice label="Who can open CalAgg" value={draft.host} options={hosts} onChange={(host) => change({ host })} />
         <label>
           Port
           <input type="number" min={1} max={65535} value={draft.port || ""} onChange={(e) => change({ port: Number(e.target.value) })} />
         </label>
+        </>}
         <p>CalAgg has no password, so anyone who can open it can also change these settings and use the Home tab.</p>
+        <p>CalAgg {draft.app_version}</p>
       </section>
 
       {(dirty || message) && (

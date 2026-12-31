@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 from flask import Flask, abort, jsonify, request
 
-from . import icloud
+from . import __version__, icloud
 from .config import Account, ConfigError, parse_config
 from .home import Home, check
 from .settings import Conflict, Settings
@@ -14,7 +14,7 @@ from .sources import FeedError
 from .store import Store
 
 
-def create_app(store: Store, settings: Settings, frontend: Path) -> Flask:
+def create_app(store: Store, settings: Settings, frontend: Path, managed: bool = False) -> Flask:
     app = Flask(__name__, static_folder=str(frontend), static_url_path="")
     app.config["MAX_CONTENT_LENGTH"] = 256 * 1024
     home = Home(lambda: settings.config)
@@ -51,7 +51,10 @@ def create_app(store: Store, settings: Settings, frontend: Path) -> Flask:
     def described():
         config = settings.config
         return jsonify(
-            **settings.describe(), restart_needed=(config.host, config.port) != running
+            **settings.describe(),
+            app_version=__version__,
+            managed=managed,
+            restart_needed=not managed and (config.host, config.port) != running,
         )
 
     def body() -> dict:
@@ -59,6 +62,10 @@ def create_app(store: Store, settings: Settings, frontend: Path) -> Flask:
         if not isinstance(data, dict):
             abort(400)
         return data
+
+    @app.get("/api/health")
+    def health():
+        return jsonify(version=__version__)
 
     @app.get("/api/calendar")
     def calendar():

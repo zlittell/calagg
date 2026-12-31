@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>CalAgg</Name>
+  <Repository>calagg:latest</Repository>
+  <Registry/>
+  <Network>bridge</Network>
+  <Shell>bash</Shell>
+  <Privileged>false</Privileged>
+  <Overview>Family calendars and Home Assistant on one wall display. Built locally: load the image with scripts/package before installing. CalAgg has no login, so anyone on your network can open it.</Overview>
+  <Category>HomeAutomation: Productivity:</Category>
+  <WebUI>http://[IP]:[PORT:8000]/</WebUI>
+  <ExtraParams>--user 99:100 --cap-drop=ALL --security-opt=no-new-privileges --restart=unless-stopped</ExtraParams>
+  <Config Name="Web page" Target="8000" Default="8000" Mode="tcp" Description="Port for the CalAgg page" Type="Port" Display="always" Required="true" Mask="false">8000</Config>
+  <Config Name="App data" Target="/config" Default="/mnt/user/appdata/calagg" Mode="rw" Description="Holds config.toml (private links and tokens) and saved calendars" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/calagg</Config>
+</Container>

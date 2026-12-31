@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Build the Docker image for a released version, exactly as it was tagged.
+#   scripts/package                     newest release, saved as dist/calagg-X.Y.Z.tar.gz
+#   scripts/package 0.1.0               a certain release
+#   scripts/package --to root@tower     also load it into Docker on that machine, over SSH
+set -euo pipefail
+cd "$(dirname "$0")/.."
+fail() { echo "package: $*" >&2; exit 1; }
+
+host='' version=''
+while (($#)); do
+  case $1 in
+    --to) host=${2:-}; [[ -n $host && $host != -* ]] || fail "--to needs a machine, like root@tower"; shift 2 ;;
+    -*) fail "unknown option $1" ;;
+    *) version=${1#v}; shift ;;
+  esac
+done
+newest=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+version=${version:-${newest#v}}
+[[ -n $version ]] || fail "nothing is released yet; run scripts/release first"
+git rev-parse -q --verify "refs/tags/v$version" >/dev/null || fail "there is no v$version"
+docker info >/dev/null 2>&1 || fail "can't use Docker; log out and in again if you just installed it"
+
+tags=(-t "calagg:$version")
+images=("calagg:$version")
+if [[ v$version == "$newest" ]]; then
+  tags+=(-t calagg:latest)
+  images+=(calagg:latest)
+fi
+# Building from the tag means uncommitted files, such as config.toml, can't get in.
+git archive "v$version" | docker build "${tags[@]}" \
+  --label "org.opencontainers.image.title=CalAgg" \
+  --label "org.opencontainers.image.version=$version" \
+  --label "org.opencontainers.image.revision=$(git rev-parse "v$version^{commit}")" -
+
+mkdir -p dist
+file="dist/calagg-$version.tar.gz"
+docker save "${images[@]}" | gzip > "$file.part"
+mv "$file.part" "$file"
+echo "Built ${images[*]} and saved $file ($(du -h "$file" | cut -f1))"
+
+if [[ -n $host ]]; then
+  ssh "$host" docker load < "$file"
+  echo "Loaded on $host. In Unraid, edit the CalAgg container and press Apply to switch to it."
+fi

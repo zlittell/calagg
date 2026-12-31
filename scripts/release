@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Test, set the version, commit and tag. Usage: scripts/release 0.2.0
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.local/bin:$PATH"
+fail() { echo "release: $*" >&2; exit 1; }
+
+version=${1:-}
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "give a version like 0.2.0"
+[[ $(git branch --show-current) == main ]] || fail "switch to the main branch first"
+[[ -z $(git status --porcelain) ]] || fail "commit or undo your changes first"
+! git rev-parse -q --verify "refs/tags/v$version" >/dev/null || fail "v$version already exists"
+
+(cd backend && "$PWD/../.venv/bin/python" -m pytest -q)
+(cd frontend && npm ci --no-fund --no-audit --silent && npm run build --silent)
+
+sed -i "s/^__version__ = .*/__version__ = \"$version\"/" backend/calagg/__init__.py
+git commit -qam "Release $version"
+git tag -a "v$version" -m "CalAgg $version"
+echo "Tagged v$version. Next: scripts/package"

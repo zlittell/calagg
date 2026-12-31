@@ -80,3 +80,42 @@ CalAgg itself has no login: anyone who can open the page can change its settings
 
 Changes appear after the provider updates its link and CalAgg next downloads it.
 Some providers, Outlook especially, can take hours to update theirs.
+
+## Releases
+
+Everything is built on this machine; no registry or online service is involved.
+
+    scripts/release 0.2.0             # run the tests, set the version, commit, tag
+    scripts/package                   # build the image, save dist/calagg-0.2.0.tar.gz
+    scripts/package --to root@tower   # the same, and load it on Unraid over SSH
+
+`scripts/package` builds from the Git tag, so an image always matches its version.
+
+The image installs the exact versions in `backend/requirements.lock`. After changing
+`requirements.txt`, update the lock from a virtual environment without the test tools.
+
+## Docker
+
+    docker run -d --name calagg --user "$(id -u):$(id -g)" \
+      -p 8000:8000 -v /path/to/appdata:/config calagg:latest
+
+`/config` holds `config.toml` and `cache/`. The container runs as 99:100 unless told
+otherwise, and that user must own the folder.
+
+## Unraid
+
+First install:
+
+1. Load the image with `scripts/package --to root@<server>`. Without SSH, copy the
+   file from `dist/` to the server and run `docker load -i calagg-<version>.tar.gz`
+   in its terminal.
+2. Copy the template: `scp unraid/my-CalAgg.xml
+   root@<server>:/boot/config/plugins/dockerMan/templates-user/`
+3. In Unraid: Docker, Add Container, choose CalAgg under Template, Apply.
+
+To keep existing settings, copy `config.toml` into `/mnt/user/appdata/calagg/` and
+run `chown 99:100` and `chmod 600` on it.
+
+To update, run step 1 again, then edit the container and press Apply. To go back,
+change Repository from `calagg:latest` to an older version such as `calagg:0.1.0`.
+Unraid can't check for updates, since the image isn't on a registry.

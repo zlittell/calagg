@@ -1,0 +1,8 @@
+# Only what the image needs; this also keeps config.toml out of it.
+*
+!backend/calagg
+!backend/requirements.lock
+!frontend
+frontend/node_modules
+frontend/dist
+**/__pycache__
