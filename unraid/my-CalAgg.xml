@@ -1,12 +1,12 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>CalAgg</Name>
-  <Repository>calagg:latest</Repository>
-  <Registry/>
+  <Repository>ghcr.io/OWNER/calagg:latest</Repository>
+  <Registry>https://github.com/OWNER/calagg/pkgs/container/calagg</Registry>
   <Network>bridge</Network>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Overview>Family calendars and Home Assistant on one wall display. Built locally: load the image with scripts/package before installing. CalAgg has no login, so anyone on your network can open it.</Overview>
+  <Overview>Family calendars and Home Assistant on one wall display. CalAgg has no login, so anyone on your network can open it.</Overview>
   <Category>HomeAutomation: Productivity:</Category>
   <WebUI>http://[IP]:[PORT:8000]/</WebUI>
   <ExtraParams>--user 99:100 --cap-drop=ALL --security-opt=no-new-privileges --restart=unless-stopped</ExtraParams>

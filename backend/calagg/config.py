@@ -100,7 +100,7 @@ def _home(raw: dict) -> tuple[HomeAssistant | None, tuple[str, ...], dict[str, s
         raise ConfigError("home_assistant must be written as a [home_assistant] block")
     url, token = _text(item, "url", owner).rstrip("/"), _text(item, "token", owner)
     if not re.fullmatch(r"https?://[^/\s?#@]+", url):
-        raise ConfigError("the Home Assistant address should look like http://10.0.0.7:8123")
+        raise ConfigError("the Home Assistant address should look like http://192.168.1.50:8123")
     if not re.fullmatch(r"[\x21-\x7e]+", token):
         raise ConfigError("the Home Assistant token has spaces or odd characters in it")
     tiles = item.get("tiles", [])

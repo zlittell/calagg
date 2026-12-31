@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Test, set the version, commit and tag. Usage: scripts/release 0.2.0
+# Test, set the version, commit and tag, then push to GitHub, which publishes the
+# image. Usage: scripts/release 0.2.0
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.local/bin:$PATH"
@@ -17,4 +18,9 @@ version=${1:-}
 sed -i "s/^__version__ = .*/__version__ = \"$version\"/" backend/calagg/__init__.py
 git commit -qam "Release $version"
 git tag -a "v$version" -m "CalAgg $version"
-echo "Tagged v$version. Next: scripts/package"
+if git remote get-url origin >/dev/null 2>&1; then
+  git push --atomic origin main "v$version"
+  echo "Pushed v$version. GitHub now builds and publishes the image."
+else
+  echo "Tagged v$version. There is no GitHub remote, so build it here with scripts/package"
+fi

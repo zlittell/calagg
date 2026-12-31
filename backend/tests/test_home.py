@@ -9,7 +9,7 @@ from calagg.home import tile
 from test_settings import HAND_WRITTEN, Harness
 
 TOKEN = "secret-token-123"
-URL = "http://10.0.0.7:8123"
+URL = "http://192.168.1.50:8123"
 LOGIN = {"url": URL + "/", "token": TOKEN}
 
 
@@ -151,6 +151,6 @@ def test_times_are_readable():
 
 
 def test_config_mistakes():
-    for bad in ({"url": "10.0.0.7", "token": "x"}, {"url": URL}, {"url": URL, "token": "x", "tiles": ["kitchen"]}):
+    for bad in ({"url": "192.168.1.50", "token": "x"}, {"url": URL}, {"url": URL, "token": "x", "tiles": ["kitchen"]}):
         with pytest.raises(ConfigError):
             parse_config({"home_assistant": bad})

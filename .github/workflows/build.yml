@@ -1,0 +1,72 @@
+# Tests every push. A version tag (made by scripts/release) also publishes the
+# Docker image to ghcr.io. Standard runners are free for public repositories.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "26"
+      - run: pip install -r requirements.lock -r requirements-dev.txt && python -m pytest -q
+        working-directory: backend
+      - run: npm ci --no-fund --no-audit && npm run build
+        working-directory: frontend
+      - run: docker build -t calagg:test . && docker run --rm calagg:test --version
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.ref_name }}
+      REPOSITORY: ${{ github.repository }}
+      COMMIT: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # all tags, to see which release is the newest
+          persist-credentials: false
+      - name: Build and publish the image
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          version=${TAG#v}
+          [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "$TAG is not a release"; exit 1; }
+          grep -qx "__version__ = \"$version\"" backend/calagg/__init__.py ||
+            { echo "The code doesn't say it is version $version"; exit 1; }
+          image="ghcr.io/${REPOSITORY,,}"
+          tags=("$image:$version")
+          if [[ $TAG == "$(git tag --list 'v*' --sort=-v:refname | head -n 1)" ]]; then
+            tags+=("$image:latest")
+          fi
+          docker build "${tags[@]/#/--tag=}" \
+            --label "org.opencontainers.image.title=CalAgg" \
+            --label "org.opencontainers.image.version=$version" \
+            --label "org.opencontainers.image.revision=$COMMIT" \
+            --label "org.opencontainers.image.source=https://github.com/$REPOSITORY" .
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          for tag in "${tags[@]}"; do docker push "$tag"; done

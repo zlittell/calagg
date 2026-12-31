@@ -39,7 +39,7 @@ export function HomeConnect({ onConnected }: { onConnected: () => void }) {
         </ol>
         <label>
           Home Assistant address
-          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://10.0.0.7:8123" required />
+          <input type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="http://192.168.1.50:8123" required />
         </label>
         <label>
           Access token

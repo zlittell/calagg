@@ -37,7 +37,7 @@ url = "webcal://example.com/school.ics"
 
 # Home Assistant is also easiest to connect from the Settings tab:
 # [home_assistant]
-# url = "http://10.0.0.7:8123"
+# url = "http://192.168.1.50:8123"
 # token = "a long-lived access token"
 # tiles = ["light.kitchen", "climate.hallway", "lock.front_door"]
 # [home_assistant.names]             # optional, to rename tiles
